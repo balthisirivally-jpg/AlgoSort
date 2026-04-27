@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AlgoSort</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#12121a;
+  --surface2:#1a1a26;
+  --border:#2a2a3e;
+  --text:#e8e8f0;
+  --text2:#8888aa;
+  --text3:#555570;
+  --accent:#6c63ff;
+  --accent2:#ff6584;
+  --green:#39d98a;
+  --amber:#ffb347;
+  --red:#ff5c5c;
+  --blue:#5bc0eb;
+  --purple:#c77dff;
+}
+body.light{
+  --bg:#f4f3ff;
+  --surface:#ffffff;
+  --surface2:#ededfa;
+  --border:#d0ceee;
+  --text:#1a1a2e;
+  --text2:#5a5880;
+  --text3:#9a98b8;
+  --accent:#6c63ff;
+  --accent2:#ff6584;
+  --green:#1e9e5e;
+  --amber:#c87a00;
+  --red:#d63030;
+  --blue:#1a7fa8;
+  --purple:#8b47cc;
+}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;padding:0}
+.header{padding:2rem 2rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.header h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.header .sub{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase}
+.main{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 80px)}
+.sidebar{border-right:1px solid var(--border);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:1.5rem}
+.sidebar-section h3{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem}
+.algo-list{display:flex;flex-direction:column;gap:4px}
+.algo-btn{background:transparent;border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-family:'Syne',sans-serif;font-size:.85rem;cursor:pointer;color:var(--text2);text-align:left;transition:all .15s;display:flex;justify-content:space-between;align-items:center}
+.algo-btn:hover{border-color:var(--accent);color:var(--text);background:rgba(108,99,255,.07)}
+.algo-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,.12)}
+.algo-btn .badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:2px 6px;border-radius:4px;background:rgba(108,99,255,.15);color:var(--accent)}
+.algo-btn.active .badge{background:var(--accent);color:#fff}
+.complexity-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cx-item{background:var(--surface2);border-radius:8px;padding:8px 10px}
+.cx-item .cx-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.cx-item .cx-val{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:500;color:var(--text)}
+.cx-item.best .cx-val{color:var(--green)}
+.cx-item.avg .cx-val{color:var(--amber)}
+.cx-item.worst .cx-val{color:var(--red)}
+.cx-item.space .cx-val{color:var(--blue)}
+.speed-wrap{display:flex;flex-direction:column;gap:8px}
+.speed-row{display:flex;align-items:center;gap:10px}
+.speed-row label{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text2);min-width:50px}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--border);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer}
+.size-row{display:flex;align-items:center;gap:10px}
+.size-row input[type=range]{flex:1}
+.custom-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text);outline:none;transition:border-color .15s}
+.custom-input:focus{border-color:var(--accent)}
+.custom-input::placeholder{color:var(--text3)}
+.btn-row{display:flex;gap:6px}
+.btn{background:transparent;border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-family:'Syne',sans-serif;font-size:.8rem;cursor:pointer;color:var(--text2);transition:all .15s}
+.btn:hover{border-color:var(--text2);color:var(--text)}
+.btn.primary{border-color:var(--accent);color:var(--accent)}
+.btn.primary:hover{background:var(--accent);color:#fff}
+.content{padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+.stat-card .s-lbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.stat-card .s-val{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--text)}
+.canvas-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:relative;height:260px}
+canvas{width:100%;height:100%;display:block}
+.log-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text2);min-height:40px;line-height:1.5}
+.log-box span{color:var(--accent)}
+.controls-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nav-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 20px;font-family:'Syne',sans-serif;font-size:.85rem;cursor:pointer;color:var(--text);transition:all .15s;display:flex;align-items:center;gap:6px}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed;border-color:var(--border)}
+.nav-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:110px;justify-content:center}
+.nav-btn.play:hover{background:#7c74ff}
+.progress-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;min-width:60px}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .1s}
+.prog-lbl{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text3);min-width:70px;text-align:right}
+.legend{display:flex;gap:14px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+@media(max-width:780px){
+  .main{grid-template-columns:1fr}
+  .sidebar{border-right:none;border-bottom:1px solid var(--border)}
+  .algo-list{flex-direction:row;flex-wrap:wrap}
+  .algo-btn{flex:1;min-width:100px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ── PSEUDOCODE PANEL ─────────────────────────────────────────── */
+.pseudo-panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+  transition:border-color .2s;
+}
+.pseudo-panel.swap-active{border-color:var(--red);box-shadow:0 0 0 2px rgba(255,92,92,.18);}
+.pseudo-panel.compare-active{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,179,71,.15);}
+.pseudo-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 14px;border-bottom:1px solid var(--border);
+  background:var(--surface2);
+}
+.pseudo-header .ph-title{
+  font-family:'JetBrains Mono',monospace;font-size:.65rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--text3);
+}
+.pseudo-header .ph-tag{
+  font-family:'JetBrains Mono',monospace;font-size:.6rem;
+  padding:2px 7px;border-radius:4px;
+  background:rgba(108,99,255,.15);color:var(--accent);
+  transition:background .2s,color .2s;
+}
+.pseudo-panel.swap-active .ph-tag{background:rgba(255,92,92,.2);color:var(--red);}
+.pseudo-panel.compare-active .ph-tag{background:rgba(255,179,71,.2);color:var(--amber);}
+.pseudo-code{
+  padding:12px 14px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.73rem;
+  line-height:1.9;
+  color:var(--text2);
+  counter-reset:pc-line;
+}
+.pc-line{
+  display:flex;gap:10px;
+  border-radius:4px;
+  padding:1px 6px;
+  transition:background .15s,color .15s;
+  white-space:pre;
+}
+.pc-line .ln{color:var(--text3);min-width:16px;text-align:right;user-select:none;}
+.pc-line .code{flex:1;}
+.pc-line.pc-hl-swap{background:rgba(255,92,92,.15);color:var(--red);font-weight:500;}
+.pc-line.pc-hl-cmp{background:rgba(255,179,71,.13);color:var(--amber);font-weight:500;}
+.pc-line.pc-hl-loop{background:rgba(108,99,255,.1);color:var(--accent);}
+.pc-line.pc-comment{color:var(--text3);font-size:.67rem;}
+.pc-arrow{color:var(--accent2);margin-right:4px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>AlgoSort</h1>
+  <span class="sub">// 6 algorithms · step-by-step · complexity analysis</span>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <button class="btn" id="sound-btn" title="Toggle sound">🔇 Sound</button>
+    <button class="btn" id="theme-btn" title="Toggle theme">☀️ Light</button>
+    <button class="btn" id="race-btn" style="border-color:var(--accent2);color:var(--accent2)">⚡ Race Mode</button>
+  </div>
+</div>
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <h3>Algorithm</h3>
+      <div class="algo-list" id="algo-list">
+        <button class="algo-btn active" data-algo="bubble">Bubble Sort<span class="badge">O(n²)</span></button>
+        <button class="algo-btn" data-algo="selection">Selection Sort<span class="badge">O(n²)</span></button>
+        <button class="algo-btn" data-algo="insertion">Insertion Sort<span class="badge">O(n²)</span></button>
+        <button class="algo-btn" data-algo="merge">Merge Sort<span class="badge">O(n log n)</span></button>
+        <button class="algo-btn" data-algo="quick">Quick Sort<span class="badge">O(n log n)</span></button>
+        <button class="algo-btn" data-algo="heap">Heap Sort<span class="badge">O(n log n)</span></button>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <h3>Time &amp; Space Complexity</h3>
+      <div class="complexity-grid" id="cx-grid">
+        <div class="cx-item best"><div class="cx-lbl">Best</div><div class="cx-val" id="cx-best">O(n)</div></div>
+        <div class="cx-item avg"><div class="cx-lbl">Average</div><div class="cx-val" id="cx-avg">O(n²)</div></div>
+        <div class="cx-item worst"><div class="cx-lbl">Worst</div><div class="cx-val" id="cx-worst">O(n²)</div></div>
+        <div class="cx-item space"><div class="cx-lbl">Space</div><div class="cx-val" id="cx-space">O(1)</div></div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <h3>Controls</h3>
+      <div class="speed-wrap">
+        <div class="speed-row">
+          <label>Speed</label>
+          <input type="range" id="speed" min="1" max="5" value="3" step="1"/>
+          <span id="speed-lbl" style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text2);min-width:14px">3</span>
+        </div>
+        <div class="size-row">
+          <label style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text2);min-width:50px">Size</label>
+          <input type="range" id="arr-size" min="6" max="30" value="14" step="1"/>
+          <span id="size-lbl" style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text2);min-width:14px">14</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <h3>Custom Array</h3>
+      <input class="custom-input" id="custom-input" placeholder="e.g. 5, 3, 8, 1, 9, 2" type="text"/>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn primary" id="apply-btn">Apply</button>
+        <button class="btn" id="rand-btn">Random</button>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats-row">
+      <div class="stat-card"><div class="s-lbl">Comparisons</div><div class="s-val" id="cmp-val">0</div></div>
+      <div class="stat-card"><div class="s-lbl">Swaps</div><div class="s-val" id="swp-val">0</div></div>
+      <div class="stat-card"><div class="s-lbl">Step</div><div class="s-val" id="step-val">0/0</div></div>
+      <div class="stat-card"><div class="s-lbl">Array Size</div><div class="s-val" id="size-val">0</div></div>
+    </div>
+    <div class="canvas-wrap"><canvas id="bar-canvas"></canvas></div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#5bc0eb"></div>Unsorted</div>
+      <div class="leg"><div class="leg-dot" style="background:#ffb347"></div>Comparing</div>
+      <div class="leg"><div class="leg-dot" style="background:#ff5c5c"></div>Swapping</div>
+      <div class="leg"><div class="leg-dot" style="background:#39d98a"></div>Sorted</div>
+      <div class="leg"><div class="leg-dot" style="background:#c77dff"></div>Pivot / Key</div>
+    </div>
+    <div class="log-box" id="log-box">Select an algorithm and press <span>Play</span> or step manually.</div>
+
+    <!-- Pseudocode panel -->
+    <div class="pseudo-panel" id="pseudo-panel">
+      <div class="pseudo-header">
+        <span class="ph-title">Pseudocode</span>
+        <span class="ph-tag" id="pseudo-tag">idle</span>
+      </div>
+      <div class="pseudo-code" id="pseudo-code"></div>
+    </div>
+
+    <div class="controls-bar">
+      <button class="nav-btn" id="prev-btn">&#8592; Prev</button>
+      <button class="nav-btn play" id="play-btn">&#9654; Play</button>
+      <button class="nav-btn" id="next-btn">Next &#8594;</button>
+      <button class="nav-btn" id="reset-btn" title="Reset to beginning">↺ Reset</button>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <span class="prog-lbl" id="prog-lbl">0 / 0</span>
+    </div>
+  </div>
+</div>
+
+<!-- Race Mode Modal -->
+<div id="race-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;width:100%;max-width:860px;max-height:90vh;overflow-y:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div>
+        <h2 style="font-size:1.1rem;font-weight:800;color:var(--text)">⚡ Algorithm Race</h2>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);margin-top:2px">All 6 algorithms race on the same array simultaneously</p>
+      </div>
+      <button class="btn" id="close-race" style="padding:6px 12px">✕ Close</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
+      <button class="btn primary" id="race-start-btn">▶ Start Race</button>
+      <button class="btn" id="race-new-btn">New Array</button>
+      <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text2)">Speed</span>
+        <input type="range" id="race-speed" min="1" max="5" value="4" step="1" style="width:80px"/>
+      </div>
+    </div>
+    <div id="race-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+    <div id="race-result" style="display:none;margin-top:1rem;background:var(--surface2);border-radius:10px;padding:1rem">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text3);margin-bottom:.5rem">RACE RESULTS</div>
+      <div id="race-ranking" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Confetti canvas -->
+<canvas id="confetti-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:200;display:none"></canvas>
+<script>
+const COLORS={unsorted:"#5bc0eb",compare:"#ffb347",swap:"#ff5c5c",sorted:"#39d98a",pivot:"#c77dff"};
+const CX={
+  bubble:{best:"O(n)",avg:"O(n²)",worst:"O(n²)",space:"O(1)"},
+  selection:{best:"O(n²)",avg:"O(n²)",worst:"O(n²)",space:"O(1)"},
+  insertion:{best:"O(n)",avg:"O(n²)",worst:"O(n²)",space:"O(1)"},
+  merge:{best:"O(n log n)",avg:"O(n log n)",worst:"O(n log n)",space:"O(n)"},
+  quick:{best:"O(n log n)",avg:"O(n log n)",worst:"O(n²)",space:"O(log n)"},
+  heap:{best:"O(n log n)",avg:"O(n log n)",worst:"O(n log n)",space:"O(1)"}
+};
+
+let algo="bubble",steps=[],idx=0,playing=false,timer=null,base=[];
+let soundOn=false,audioCtx=null;
+
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function beep(freq,dur=0.06,type="sine"){
+  if(!soundOn)return;
+  try{const ac=getAudioCtx(),o=ac.createOscillator(),g=ac.createGain();
+  o.connect(g);g.connect(ac.destination);o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
+  o.start();o.stop(ac.currentTime+dur);}catch(e){}
+}
+
+function rand(n){return Array.from({length:n},()=>Math.floor(Math.random()*85)+10)}
+
+function genSteps(arr,algo){
+  const a=[...arr],steps=[];let cmps=0,swps=0;
+  const snap=(state,hl,log,sorted=[],special=[])=>{
+    steps.push({arr:[...state],hl:[...hl],log,sorted:[...sorted],special:[...special],cmps,swps});
+  };
+  if(algo==="bubble"){
+    const n=a.length,S=new Set();
+    for(let i=0;i<n-1;i++){let sw=false;
+      for(let j=0;j<n-i-1;j++){cmps++;snap(a,[j,j+1],`Comparing a[${j}]=${a[j]} and a[${j+1}]=${a[j+1]}`,Array.from(S));
+        if(a[j]>a[j+1]){swps++;[a[j],a[j+1]]=[a[j+1],a[j]];sw=true;snap(a,[j,j+1],`Swapped → a[${j}]=${a[j]}, a[${j+1}]=${a[j+1]}`,Array.from(S));}
+      }S.add(n-1-i);snap(a,[],`Pass ${i+1} complete`,Array.from(S));if(!sw)break;
+    }for(let k=0;k<a.length;k++)S.add(k);snap(a,[],`Array sorted!`,Array.from(S));
+  }else if(algo==="selection"){
+    const n=a.length,S=new Set();
+    for(let i=0;i<n-1;i++){let mi=i;snap(a,[mi],`Finding minimum from index ${i}`,Array.from(S),[mi]);
+      for(let j=i+1;j<n;j++){cmps++;snap(a,[j,mi],`Comparing a[${j}]=${a[j]} with current min=${a[mi]}`,Array.from(S),[mi]);
+        if(a[j]<a[mi]){mi=j;snap(a,[mi],`New minimum at ${mi}: ${a[mi]}`,Array.from(S),[mi]);}
+      }if(mi!==i){swps++;[a[i],a[mi]]=[a[mi],a[i]];snap(a,[i,mi],`Swapped a[${i}] and a[${mi}]`,Array.from(S));}
+      S.add(i);snap(a,[],`Placed ${a[i]} at position ${i}`,Array.from(S));
+    }for(let k=0;k<a.length;k++)S.add(k);snap(a,[],`Array sorted!`,Array.from(S));
+  }else if(algo==="insertion"){
+    const n=a.length,S=new Set([0]);snap(a,[0],`a[0]=${a[0]} is trivially sorted`,Array.from(S));
+    for(let i=1;i<n;i++){let key=a[i],j=i-1;snap(a,[i],`Inserting key=${key}`,Array.from(S));
+      while(j>=0&&a[j]>key){cmps++;a[j+1]=a[j];swps++;snap(a,[j,j+1],`Shifted a[${j}]=${a[j]} right`,Array.from(S));j--;}
+      a[j+1]=key;S.add(i);snap(a,[j+1],`Inserted ${key} at position ${j+1}`,Array.from(S));
+    }for(let k=0;k<a.length;k++)S.add(k);snap(a,[],`Array sorted!`,Array.from(S));
+  }else if(algo==="merge"){
+    const S=new Set();
+    function ms(arr,l,r){if(l>=r)return;const m=Math.floor((l+r)/2);ms(arr,l,m);ms(arr,m+1,r);mg(arr,l,m,r);}
+    function mg(arr,l,m,r){const L=arr.slice(l,m+1),R=arr.slice(m+1,r+1);let i=0,j=0,k=l;
+      while(i<L.length&&j<R.length){cmps++;snap(arr,[k],`Merging: comparing ${L[i]} and ${R[j]}`);
+        if(L[i]<=R[j]){arr[k++]=L[i++];}else{arr[k++]=R[j++];swps++;}snap(arr,[k-1],`Placed ${arr[k-1]} at ${k-1}`);
+      }while(i<L.length)arr[k++]=L[i++];while(j<R.length)arr[k++]=R[j++];
+      for(let x=l;x<=r;x++)S.add(x);snap(arr,[],`Merged [${l}..${r}]`,Array.from(S));
+    }
+    ms(a,0,a.length-1);for(let k=0;k<a.length;k++)S.add(k);snap(a,[],`Array sorted!`,Array.from(S));
+  }else if(algo==="quick"){
+    const S=new Set();
+    function qs(arr,l,r){if(l>=r){if(l===r)S.add(l);return;}const p=pt(arr,l,r);S.add(p);snap(arr,[],`Pivot ${arr[p]} placed at index ${p}`,Array.from(S),[p]);qs(arr,l,p-1);qs(arr,p+1,r);}
+    function pt(arr,l,r){const pv=arr[r];let i=l-1;snap(arr,[r],`Pivot selected: ${pv}`,Array.from(S),[r]);
+      for(let j=l;j<r;j++){cmps++;snap(arr,[j,r],`Comparing a[${j}]=${arr[j]} with pivot=${pv}`,Array.from(S),[r]);
+        if(arr[j]<=pv){i++;if(i!==j){swps++;[arr[i],arr[j]]=[arr[j],arr[i]];snap(arr,[i,j],`Swapped a[${i}] and a[${j}]`,Array.from(S),[r]);}}}
+      swps++;[arr[i+1],arr[r]]=[arr[r],arr[i+1]];return i+1;}
+    qs(a,0,a.length-1);for(let k=0;k<a.length;k++)S.add(k);snap(a,[],`Array sorted!`,Array.from(S));
+  }else if(algo==="heap"){
+    const n=a.length,S=new Set();
+    function hfy(arr,n,i){let lg=i,l=2*i+1,r=2*i+2;cmps++;if(l<n&&arr[l]>arr[lg])lg=l;cmps++;if(r<n&&arr[r]>arr[lg])lg=r;
+      if(lg!==i){swps++;[arr[i],arr[lg]]=[arr[lg],arr[i]];snap(arr,[i,lg],`Heapify: swapped a[${i}] and a[${lg}]`,Array.from(S));hfy(arr,n,lg);}}
+    snap(a,[],`Building max-heap`);
+    for(let i=Math.floor(n/2)-1;i>=0;i--)hfy(a,n,i);snap(a,[],`Max-heap built`);
+    for(let i=n-1;i>0;i--){swps++;[a[0],a[i]]=[a[i],a[0]];S.add(i);snap(a,[0,i],`Extracted max → placed at ${i}`,Array.from(S));hfy(a,i,0);}
+    S.add(0);snap(a,[],`Array sorted!`,Array.from(S));
+  }
+  return steps;
+}
+
+const canvas=document.getElementById("bar-canvas");
+const ctx=canvas.getContext("2d");
+
+function draw(s){
+  const W=canvas.width,H=canvas.height,n=s.arr.length;
+  ctx.clearRect(0,0,W,H);
+  const maxV=Math.max(...s.arr);
+  const pad=5,bw=(W-pad*(n+1))/n;
+  for(let i=0;i<n;i++){
+    const x=pad+(bw+pad)*i;
+    const bh=Math.max(4,Math.floor(((s.arr[i]/maxV)*(H-36))));
+    const y=H-bh-22;
+    let c=COLORS.unsorted;
+    if(s.sorted.includes(i))c=COLORS.sorted;
+    if(s.special.includes(i))c=COLORS.pivot;
+    if(s.hl.includes(i))c=s.hl.indexOf(i)===0?COLORS.compare:COLORS.swap;
+    ctx.fillStyle=c;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x,y,bw,bh,3);
+    else ctx.rect(x,y,bw,bh);
+    ctx.fill();
+    if(bw>14){
+      ctx.fillStyle=document.body.classList.contains('light')?"rgba(20,20,40,0.75)":"rgba(10,10,15,0.8)";
+      ctx.font=`${Math.min(10,bw-2)}px 'JetBrains Mono',monospace`;
+      ctx.textAlign="center";
+      ctx.fillText(s.arr[i],x+bw/2,H-6);
+    }
+  }
+}
+
+function resize(){const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight;canvas.width=w;canvas.height=h;if(steps.length)draw(steps[idx]);}
+
+function updateUI(){
+  const s=steps[idx]||{arr:base,hl:[],sorted:[],special:[],log:"Ready.",cmps:0,swps:0};
+  draw(s);
+  if(s.hl.length>0)beep(200+s.arr[s.hl[0]]*3,0.05);
+  document.getElementById("cmp-val").textContent=s.cmps;
+  document.getElementById("swp-val").textContent=s.swps;
+  document.getElementById("step-val").textContent=`${idx}/${steps.length-1}`;
+  document.getElementById("size-val").textContent=s.arr.length;
+  document.getElementById("log-box").innerHTML=s.log.replace(/(\bSwap|Sorted|Insert|Merge|Pivot|Placing|Heapify\b)/gi,'<span>$1</span>');
+  document.getElementById("prev-btn").disabled=idx<=0;
+  document.getElementById("next-btn").disabled=idx>=steps.length-1;
+  document.getElementById("play-btn").textContent=playing?"⏸ Pause":"▶ Play";
+  const pct=steps.length>1?Math.round((idx/(steps.length-1))*100):0;
+  document.getElementById("prog-fill").style.width=pct+"%";
+  document.getElementById("prog-lbl").textContent=`${idx} / ${steps.length-1}`;
+  if(s.log==="Array sorted!"&&idx===steps.length-1)launchConfetti();
+}
+
+function build(){steps=genSteps(base,algo);idx=0;renderPseudo(algo,"idle");updateUI();}
+function go(i){idx=Math.max(0,Math.min(steps.length-1,i));updateUI();}
+function delay(){return[800,450,220,100,30][parseInt(document.getElementById("speed").value)-1];}
+function play(){playing=true;function t(){if(idx>=steps.length-1){playing=false;updateUI();return;}go(idx+1);timer=setTimeout(t,delay());}timer=setTimeout(t,delay());updateUI();}
+function pause(){playing=false;clearTimeout(timer);updateUI();}
+
+document.getElementById("play-btn").addEventListener("click",()=>{if(playing)pause();else{if(idx>=steps.length-1)go(0);play();}});
+document.getElementById("prev-btn").addEventListener("click",()=>{pause();go(idx-1);});
+document.getElementById("next-btn").addEventListener("click",()=>{pause();go(idx+1);});
+document.getElementById("reset-btn").addEventListener("click",()=>{pause();go(0);});
+document.getElementById("speed").addEventListener("input",function(){document.getElementById("speed-lbl").textContent=this.value;if(playing){pause();play();}});
+document.getElementById("arr-size").addEventListener("input",function(){document.getElementById("size-lbl").textContent=this.value;pause();base=rand(parseInt(this.value));build();});
+document.getElementById("rand-btn").addEventListener("click",()=>{pause();base=rand(parseInt(document.getElementById("arr-size").value));build();});
+document.getElementById("apply-btn").addEventListener("click",()=>{const v=document.getElementById("custom-input").value.split(",").map(x=>parseInt(x.trim())).filter(x=>!isNaN(x)&&x>0);if(v.length>=2){pause();base=v.map(x=>Math.min(x,99));build();document.getElementById("custom-input").value="";}});
+document.getElementById("custom-input").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("apply-btn").click();});
+
+document.getElementById("sound-btn").addEventListener("click",function(){
+  soundOn=!soundOn;this.textContent=soundOn?"🔊 Sound":"🔇 Sound";
+  if(soundOn){try{getAudioCtx().resume();}catch(e){}}
+});
+
+document.getElementById("theme-btn").addEventListener("click",function(){
+  document.body.classList.toggle("light");
+  const isLight=document.body.classList.contains("light");
+  this.textContent=isLight?"🌙 Dark":"☀️ Light";
+  if(steps.length)draw(steps[idx]);
+});
+
+document.querySelectorAll(".algo-btn").forEach(btn=>{
+  btn.addEventListener("click",function(){
+    pause();algo=this.dataset.algo;
+    document.querySelectorAll(".algo-btn").forEach(b=>b.classList.remove("active"));
+    this.classList.add("active");
+    const c=CX[algo];
+    document.getElementById("cx-best").textContent=c.best;
+    document.getElementById("cx-avg").textContent=c.avg;
+    document.getElementById("cx-worst").textContent=c.worst;
+    document.getElementById("cx-space").textContent=c.space;
+    build();
+  });
+});
+
+// ── CONFETTI ─────────────────────────────────────────────────────────────
+const confCanvas=document.getElementById("confetti-canvas");
+const confCtx=confCanvas.getContext("2d");
+let confParticles=[],confRunning=false;
+function launchConfetti(){
+  confCanvas.style.display="block";
+  confCanvas.width=window.innerWidth;confCanvas.height=window.innerHeight;
+  confParticles=Array.from({length:120},()=>({
+    x:Math.random()*confCanvas.width,y:-10,
+    vx:(Math.random()-0.5)*4,vy:Math.random()*4+2,
+    size:Math.random()*7+3,
+    color:["#6c63ff","#ff6584","#39d98a","#ffb347","#5bc0eb","#c77dff"][Math.floor(Math.random()*6)],
+    rot:Math.random()*360,vr:(Math.random()-0.5)*6
+  }));
+  if(!confRunning){confRunning=true;animConf();}
+  setTimeout(()=>{confCanvas.style.display="none";confRunning=false;},3000);
+}
+function animConf(){
+  if(!confRunning)return;
+  confCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
+  confParticles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.vy+=0.07;
+    confCtx.save();confCtx.translate(p.x,p.y);confCtx.rotate(p.rot*Math.PI/180);
+    confCtx.fillStyle=p.color;confCtx.fillRect(-p.size/2,-p.size/2,p.size,p.size);confCtx.restore();
+  });
+  confParticles=confParticles.filter(p=>p.y<confCanvas.height+20);
+  if(confParticles.length>0)requestAnimationFrame(animConf);else{confCanvas.style.display="none";confRunning=false;}
+}
+
+// ── RACE MODE ─────────────────────────────────────────────────────────────
+const algos=["bubble","selection","insertion","merge","quick","heap"];
+const algoNames={"bubble":"Bubble","selection":"Selection","insertion":"Insertion","merge":"Merge","quick":"Quick","heap":"Heap"};
+let raceBase=[],raceSteps={},raceIdx={},raceTimers={},raceFinished={},raceFinishOrder=[];
+
+function buildRaceGrid(arr){
+  raceBase=[...arr];raceSteps={};raceIdx={};raceFinishOrder=[];
+  document.getElementById("race-result").style.display="none";
+  const grid=document.getElementById("race-grid");grid.innerHTML="";
+  algos.forEach(a=>{
+    raceSteps[a]=genSteps(arr,a);raceIdx[a]=0;raceFinished[a]=false;
+    const card=document.createElement("div");
+    card.style.cssText="background:var(--surface2);border-radius:10px;padding:10px;border:1px solid var(--border)";
+    card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;color:var(--text)">${algoNames[a]}</span>
+      <span id="race-badge-${a}" style="font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:2px 7px;border-radius:4px;background:var(--border);color:var(--text3)">waiting</span>
+    </div>
+    <canvas id="race-canvas-${a}" style="width:100%;height:90px;display:block;border-radius:6px;background:var(--surface)"></canvas>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text3)">Cmps: <span id="race-cmp-${a}" style="color:var(--text)">0</span></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text3)">Swaps: <span id="race-swp-${a}" style="color:var(--text)">0</span></div>
+    </div>`;
+    grid.appendChild(card);
+    const c=document.getElementById(`race-canvas-${a}`);
+    c.width=c.offsetWidth||200;c.height=90;
+  });
+}
+
+function drawRaceStep(a){
+  const c=document.getElementById(`race-canvas-${a}`);if(!c)return;
+  const cx=c.getContext("2d"),s=raceSteps[a][raceIdx[a]];
+  const W=c.width,H=c.height,n=s.arr.length,maxV=Math.max(...s.arr);
+  cx.clearRect(0,0,W,H);
+  const pad=2,bw=(W-pad*(n+1))/n;
+  for(let i=0;i<n;i++){
+    const x=pad+(bw+pad)*i,bh=Math.max(2,Math.floor((s.arr[i]/maxV)*(H-4))),y=H-bh;
+    let col=COLORS.unsorted;
+    if(s.sorted.includes(i))col=COLORS.sorted;
+    if(s.special.includes(i))col=COLORS.pivot;
+    if(s.hl.includes(i))col=s.hl.indexOf(i)===0?COLORS.compare:COLORS.swap;
+    cx.fillStyle=col;cx.fillRect(x,y,Math.max(1,bw),bh);
+  }
+  document.getElementById(`race-cmp-${a}`).textContent=s.cmps;
+  document.getElementById(`race-swp-${a}`).textContent=s.swps;
+}
+
+function raceDelay(){return[600,350,150,60,20][parseInt(document.getElementById("race-speed").value)-1];}
+
+function runRace(){
+  algos.forEach(a=>{
+    document.getElementById(`race-badge-${a}`).textContent="running";
+    document.getElementById(`race-badge-${a}`).style.cssText="font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:2px 7px;border-radius:4px;background:rgba(108,99,255,.2);color:var(--accent)";
+    function tick(){
+      if(raceIdx[a]>=raceSteps[a].length-1){
+        if(!raceFinished[a]){raceFinished[a]=true;raceFinishOrder.push(a);markFinished(a);}
+        if(raceFinishOrder.length===algos.length)showRaceResults();
+        return;
+      }
+      raceIdx[a]++;drawRaceStep(a);
+      raceTimers[a]=setTimeout(tick,raceDelay());
+    }
+    raceTimers[a]=setTimeout(tick,raceDelay());
+    drawRaceStep(a);
+  });
+}
+
+const medals=["🥇","🥈","🥉","4th","5th","6th"];
+function markFinished(a){
+  const pos=raceFinishOrder.indexOf(a);
+  const badge=document.getElementById(`race-badge-${a}`);
+  badge.textContent=medals[pos]+" Done";
+  const colors=["rgba(255,179,71,.25)","rgba(180,180,200,.2)","rgba(205,127,50,.2)","var(--border)","var(--border)","var(--border)"];
+  const tcols=["var(--amber)","var(--text2)","#cd7f32","var(--text3)","var(--text3)","var(--text3)"];
+  badge.style.cssText=`font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:2px 7px;border-radius:4px;background:${colors[pos]};color:${tcols[pos]}`;
+}
+
+function showRaceResults(){
+  const res=document.getElementById("race-result");
+  const rk=document.getElementById("race-ranking");
+  rk.innerHTML="";res.style.display="block";
+  raceFinishOrder.forEach((a,i)=>{
+    const s=raceSteps[a][raceSteps[a].length-1];
+    const div=document.createElement("div");
+    div.style.cssText="display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text)";
+    div.innerHTML=`<span style="min-width:24px">${medals[i]}</span>
+      <span style="min-width:80px;color:var(--accent)">${algoNames[a]}</span>
+      <span style="color:var(--text3)">${s.cmps} cmps · ${s.swps} swaps · ${raceSteps[a].length} steps</span>`;
+    rk.appendChild(div);
+  });
+}
+
+document.getElementById("race-btn").addEventListener("click",()=>{
+  algos.forEach(a=>clearTimeout(raceTimers[a]));
+  document.getElementById("race-modal").style.display="flex";
+  buildRaceGrid(base.length>=6?base:rand(14));
+});
+document.getElementById("close-race").addEventListener("click",()=>{
+  algos.forEach(a=>clearTimeout(raceTimers[a]));
+  document.getElementById("race-modal").style.display="none";
+});
+document.getElementById("race-start-btn").addEventListener("click",()=>{
+  algos.forEach(a=>clearTimeout(raceTimers[a]));
+  buildRaceGrid(raceBase);runRace();
+});
+document.getElementById("race-new-btn").addEventListener("click",()=>{
+  algos.forEach(a=>clearTimeout(raceTimers[a]));
+  buildRaceGrid(rand(14));
+});
+
+window.addEventListener("resize",resize);
+setTimeout(()=>{resize();base=rand(14);build();},80);
+
+// ── PSEUDOCODE DATA ───────────────────────────────────────────────────────
+// Each entry: { lines: [{code, type}], swapLine, cmpLine }
+// types: 'normal' | 'comment' | 'loop' | 'swap' | 'cmp'
+const PSEUDOCODE = {
+  bubble: {
+    lines: [
+      {code:"procedure bubbleSort(A, n)",       type:"normal"},
+      {code:"  for i = 0 to n-2",               type:"loop"},
+      {code:"    swapped = false",               type:"normal"},
+      {code:"    for j = 0 to n-i-2",            type:"loop"},
+      {code:"      if A[j] > A[j+1]",            type:"cmp"},  // line 5 (0-indexed 4)
+      {code:"        swap(A[j], A[j+1])  ← swap happening here", type:"swap"},  // 5
+      {code:"        swapped = true",             type:"normal"},
+      {code:"    if not swapped: break",          type:"normal"},
+      {code:"  // Array is sorted",              type:"comment"},
+    ],
+    swapLine: 5,
+    cmpLine:  4,
+  },
+  selection: {
+    lines: [
+      {code:"procedure selectionSort(A, n)",     type:"normal"},
+      {code:"  for i = 0 to n-2",               type:"loop"},
+      {code:"    minIdx = i",                    type:"normal"},
+      {code:"    for j = i+1 to n-1",           type:"loop"},
+      {code:"      if A[j] < A[minIdx]",         type:"cmp"},  // 4
+      {code:"        minIdx = j",                type:"normal"},
+      {code:"    if minIdx ≠ i",                 type:"normal"},
+      {code:"      swap(A[i], A[minIdx])  ← swap happening here", type:"swap"},  // 7
+      {code:"  // Array is sorted",             type:"comment"},
+    ],
+    swapLine: 7,
+    cmpLine:  4,
+  },
+  insertion: {
+    lines: [
+      {code:"procedure insertionSort(A, n)",     type:"normal"},
+      {code:"  for i = 1 to n-1",              type:"loop"},
+      {code:"    key = A[i]",                   type:"normal"},
+      {code:"    j = i - 1",                    type:"normal"},
+      {code:"    while j ≥ 0 and A[j] > key",  type:"cmp"},   // 4
+      {code:"      A[j+1] = A[j]  ← shift right (swap)", type:"swap"},  // 5
+      {code:"      j = j - 1",                  type:"normal"},
+      {code:"    A[j+1] = key",                 type:"normal"},
+      {code:"  // Array is sorted",            type:"comment"},
+    ],
+    swapLine: 5,
+    cmpLine:  4,
+  },
+  merge: {
+    lines: [
+      {code:"procedure mergeSort(A, l, r)",      type:"normal"},
+      {code:"  if l >= r: return",               type:"normal"},
+      {code:"  m = (l + r) / 2",                type:"normal"},
+      {code:"  mergeSort(A, l, m)",              type:"loop"},
+      {code:"  mergeSort(A, m+1, r)",            type:"loop"},
+      {code:"  merge(A, l, m, r)",              type:"normal"},
+      {code:"",                                  type:"normal"},
+      {code:"procedure merge(A, l, m, r)",       type:"normal"},
+      {code:"  copy left / right halves",        type:"normal"},
+      {code:"  while both halves have elements", type:"loop"},
+      {code:"    compare L[i] and R[j]",         type:"cmp"},   // 10
+      {code:"    pick smaller → A[k]  ← merge write", type:"swap"},  // 11
+      {code:"  copy remaining elements",         type:"normal"},
+    ],
+    swapLine: 11,
+    cmpLine:  10,
+  },
+  quick: {
+    lines: [
+      {code:"procedure quickSort(A, l, r)",      type:"normal"},
+      {code:"  if l >= r: return",               type:"normal"},
+      {code:"  p = partition(A, l, r)",          type:"normal"},
+      {code:"  quickSort(A, l, p-1)",            type:"loop"},
+      {code:"  quickSort(A, p+1, r)",            type:"loop"},
+      {code:"",                                  type:"normal"},
+      {code:"procedure partition(A, l, r)",      type:"normal"},
+      {code:"  pivot = A[r]",                    type:"normal"},
+      {code:"  i = l - 1",                       type:"normal"},
+      {code:"  for j = l to r-1",               type:"loop"},
+      {code:"    if A[j] <= pivot",              type:"cmp"},   // 10
+      {code:"      i++",                         type:"normal"},
+      {code:"      swap(A[i], A[j])  ← swap happening here", type:"swap"},  // 12
+      {code:"  swap(A[i+1], A[r])  ← pivot placed", type:"swap"},  // 13
+    ],
+    swapLine: 12,
+    cmpLine:  10,
+  },
+  heap: {
+    lines: [
+      {code:"procedure heapSort(A, n)",          type:"normal"},
+      {code:"  // Build max-heap",              type:"comment"},
+      {code:"  for i = n/2-1 downTo 0",         type:"loop"},
+      {code:"    heapify(A, n, i)",              type:"normal"},
+      {code:"  // Extract elements",            type:"comment"},
+      {code:"  for i = n-1 downTo 1",           type:"loop"},
+      {code:"    swap(A[0], A[i])  ← extract max", type:"swap"},  // 6
+      {code:"    heapify(A, i, 0)",              type:"normal"},
+      {code:"",                                  type:"normal"},
+      {code:"procedure heapify(A, n, i)",        type:"normal"},
+      {code:"  largest = i, l=2i+1, r=2i+2",    type:"normal"},
+      {code:"  if A[l] > A[largest]: largest=l", type:"cmp"},   // 11
+      {code:"  if A[r] > A[largest]: largest=r", type:"cmp"},
+      {code:"  if largest ≠ i",                  type:"normal"},
+      {code:"    swap(A[i], A[largest])  ← heapify swap", type:"swap"},  // 14
+    ],
+    swapLine: 6,   // main extraction swap
+    cmpLine:  11,
+    swapLine2: 14, // heapify swap
+  },
+};
+
+function renderPseudo(algoKey, activeType) {
+  const panel  = document.getElementById("pseudo-panel");
+  const tag    = document.getElementById("pseudo-tag");
+  const box    = document.getElementById("pseudo-code");
+  const pd     = PSEUDOCODE[algoKey];
+  if (!pd) return;
+
+  // Tag + panel border class
+  panel.classList.remove("swap-active","compare-active");
+  if (activeType === "swap") {
+    panel.classList.add("swap-active");
+    tag.textContent = "SWAP ↔";
+  } else if (activeType === "cmp") {
+    panel.classList.add("compare-active");
+    tag.textContent = "COMPARE";
+  } else {
+    tag.textContent = "idle";
+  }
+
+  const highlightSwap = activeType === "swap";
+  const highlightCmp  = activeType === "cmp";
+
+  box.innerHTML = pd.lines.map((l, i) => {
+    let cls = "pc-line";
+    const isSwapLine = (i === pd.swapLine || i === pd.swapLine2);
+    const isCmpLine  = (i === pd.cmpLine);
+
+    if (l.type === "comment") cls += " pc-comment";
+    else if (l.type === "loop") cls += " pc-hl-loop";
+
+    if (highlightSwap && isSwapLine) cls += " pc-hl-swap";
+    else if (highlightCmp && isCmpLine) cls += " pc-hl-cmp";
+
+    const arrow = (highlightSwap && isSwapLine) || (highlightCmp && isCmpLine)
+      ? '<span class="pc-arrow">▶ </span>'
+      : '';
+    return `<div class="${cls}"><span class="ln">${i+1}</span><span class="code">${arrow}${escHtml(l.code)}</span></div>`;
+  }).join("");
+}
+
+function escHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+// Patch updateUI to also update pseudocode
+const _origUpdateUI = updateUI;
+// We override updateUI inline:
+function updateUI(){
+  const s = steps[idx] || {arr:base, hl:[], sorted:[], special:[], log:"Ready.", cmps:0, swps:0};
+  draw(s);
+  if(s.hl.length>0) beep(200+s.arr[s.hl[0]]*3,0.05);
+  document.getElementById("cmp-val").textContent=s.cmps;
+  document.getElementById("swp-val").textContent=s.swps;
+  document.getElementById("step-val").textContent=`${idx}/${steps.length-1}`;
+  document.getElementById("size-val").textContent=s.arr.length;
+  document.getElementById("log-box").innerHTML=s.log.replace(/(\bSwap|Sorted|Insert|Merge|Pivot|Placing|Heapify\b)/gi,'<span>$1</span>');
+  document.getElementById("prev-btn").disabled=idx<=0;
+  document.getElementById("next-btn").disabled=idx>=steps.length-1;
+  document.getElementById("play-btn").textContent=playing?"⏸ Pause":"▶ Play";
+  const pct=steps.length>1?Math.round((idx/(steps.length-1))*100):0;
+  document.getElementById("prog-fill").style.width=pct+"%";
+  document.getElementById("prog-lbl").textContent=`${idx} / ${steps.length-1}`;
+  if(s.log==="Array sorted!"&&idx===steps.length-1) launchConfetti();
+
+  // Determine pseudocode highlight type from step
+  let activeType = "idle";
+  if (s.hl && s.hl.length > 0) {
+    const logLower = (s.log || "").toLowerCase();
+    if (logLower.includes("swap") || logLower.includes("shift") ||
+        logLower.includes("placed") || logLower.includes("extract") ||
+        logLower.includes("heapify: swap") || logLower.includes("merge write") ||
+        logLower.includes("placed")) {
+      activeType = "swap";
+    } else if (logLower.includes("compar") || logLower.includes("insert") ||
+               logLower.includes("pivot") || logLower.includes("minimum")) {
+      activeType = "cmp";
+    }
+  }
+  renderPseudo(algo, activeType);
+}
+</script>
+</body>
+</html>
